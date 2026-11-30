@@ -1,7 +1,7 @@
 {{- $root := . -}}
 {{- $defaults := .Values.serviceDefaults -}}
 
-{{- if eq "gcp-gateway" $root.Values.ingress.class }}
+{{- if or (eq "gcp-gateway" $root.Values.ingress.class) (eq "cilium" $root.Values.ingress.class) }}
 {{- if or (not (hasKey $root.Values.ingress "enabled")) ($root.Values.ingress.enabled) }}
 
 {{- range $serviceName, $service := $root.Values.services }}

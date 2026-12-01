@@ -98,7 +98,7 @@ spec:
   {{- else }}
   - from:
     - ipBlock:
-        cidr: {{ $ingress.ip }}
+        cidr: {{ $ingress.ip }}{{- if not (contains "/" $ingress.ip) }}/32{{- end }}
   {{- end }}
   {{- end }}
 
@@ -150,7 +150,7 @@ spec:
   {{- else }}
   - to:
     - ipBlock:
-        cidr: {{ $egress.ip }}
+        cidr: {{ $egress.ip }}{{- if not (contains "/" $egress.ip) }}/32{{- end }}
   {{- end }}
   {{- end }}
   # Include domains that are CIDRs
@@ -158,7 +158,7 @@ spec:
   {{- if and $egress.domain (regexMatch $ipv4CidrRegex $egress.domain) }}
   - to:
     - ipBlock:
-        cidr: {{ $egress.domain }}
+        cidr: {{ $egress.domain }}{{- if not (contains "/" $egress.domain) }}/32{{- end }}
   {{- end }}
   {{- end }}
 ---

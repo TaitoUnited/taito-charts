@@ -28,7 +28,7 @@ spec:
   - matches:
     - path:
         type: PathPrefix
-        value: {{ $path.path }}{{ hasSuffix "/" $path.path | ternary "" "/" }}
+        value: {{ $path.path }}
     filters:
     {{- if not $path.rewriteTargetDisabled }}
     - type: URLRewrite

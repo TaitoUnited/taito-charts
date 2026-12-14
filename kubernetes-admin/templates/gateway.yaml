@@ -51,6 +51,20 @@ spec:
               "mode": "tcp",
               "port": 443
             }
+          ],
+          "backends": [
+            {
+              "name": "port-80",
+              "properties": {
+                "outbound_proxy_protocol": "v2"
+              }
+            },
+            {
+              "name": "port-443",
+              "properties": {
+                "outbound_proxy_protocol": "v2"
+              }
+            }
           ]
         }
       {{- end }}

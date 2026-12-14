@@ -77,10 +77,7 @@ spec:
         kinds:
           - kind: HTTPRoute
         namespaces:
-          from: Selector
-          selector:
-            matchLabels:
-              httpAllowed: "true"
+          from: All
     {{- if .Values.gateway.tlsTerminate }}
     - name: https
       protocol: HTTPS

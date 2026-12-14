@@ -100,6 +100,9 @@ spec:
         {{- if quote .fsGroup }}
         fsGroup: {{ .fsGroup }}
         {{- end }}
+        {{- if .fsGroupChangePolicy }}
+        fsGroupChangePolicy: {{ .fsGroupChangePolicy }}
+        {{- end }}
         {{- if .sysctls }}
         sysctls: {{ mustToPrettyJson .sysctls }}
         {{- end }}

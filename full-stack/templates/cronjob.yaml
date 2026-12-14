@@ -62,6 +62,9 @@ spec:
             {{- if coalesce $job.fsGroup .fsGroup | quote }} 
             fsGroup: {{ coalesce $job.fsGroup .fsGroup }}
             {{- end }}
+            {{- if coalesce $job.fsGroupChangePolicy .fsGroupChangePolicy }}
+            fsGroupChangePolicy: {{ coalesce $job.fsGroupChangePolicy .fsGroupChangePolicy }}
+            {{- end }}
           {{- if default $defaults.serviceAccountName $job.serviceAccountName }}
           serviceAccountName: {{ default $defaults.serviceAccountName $job.serviceAccountName }}
           {{- else }}

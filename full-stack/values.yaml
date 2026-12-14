@@ -99,6 +99,7 @@ serviceDefaults:
   runAsUser:
   runAsGroup:
   fsGroup:
+  fsGroupChangePolicy:
   privileged: false
   allowPrivilegeEscalation: false
   capabilities:

@@ -7,18 +7,39 @@
 {{- range $serviceName, $service := .Values.services }}
 {{- with $service }}
 {{- if or (not (hasKey . "enabled")) (.enabled) }}
-{{- range $job := .cronJobs }}
+
+{{/*
+  Cronjob can be either array or map:
+
+  cronJobs:
+    - name: nightly
+      schedule: "10 4 * * *"
+      concurrencyPolicy: Forbid
+      args:
+        - ./cli.sh
+        - cron-nightly
+
+  cronJobs:
+    nightly
+      schedule: "10 4 * * *"
+      concurrencyPolicy: Forbid
+      args:
+        - ./cli.sh
+        - cron-nightly
+*/}}
+
+{{- range $key, $job := .cronJobs }}
 {{- with (index $root.Values.services $serviceName) }}
 {{- if .verticalScaleUpdateMode }}
 apiVersion: autoscaling.k8s.io/v1
 kind: VerticalPodAutoscaler
 metadata:
-  name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name }}
+  name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name | default $key }}
 spec:
   targetRef:
     apiVersion: "apps/v1"
     kind: CronJob
-    name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name }}
+    name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name | default $key }}
   updatePolicy:
     updateMode: {{ .verticalScaleUpdateMode }}
 ---
@@ -26,7 +47,7 @@ spec:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name }}
+  name: {{ template "myfullname" $root }}-{{ $serviceName }}-{{ $job.name | default $key }}
 spec:
   schedule: {{ $job.schedule | quote }}
   concurrencyPolicy: {{ $job.concurrencyPolicy | default "Forbid" }}
@@ -40,7 +61,7 @@ spec:
         metadata:
           labels:
             fullname: {{ template "myfullname" $root }}-{{ $serviceName }}
-            jobname: {{ $job.name }}
+            jobname: {{ $job.name | default $key }}
             app: {{ template "myname" $root }}
             release: {{ $root.Release.Name }}
             {{- if default $defaults.tier .tier }}
@@ -150,7 +171,7 @@ spec:
             {{- end }}
             {{- end }}
           containers:
-            - name: {{ template "myname" $root }}-{{ $serviceName }}-{{ $job.name }}
+            - name: {{ template "myname" $root }}-{{ $serviceName }}-{{ $job.name | default $key }}
               {{- if .image }}
               image: {{ .image }}
               {{- else }}
